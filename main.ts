@@ -20,10 +20,17 @@ const base = process.env.MAKEFUN_ENV_URL;
 if (base === undefined || base === "") throw new Error("MAKEFUN_ENV_URL is not set");
 
 // The brief is the kit's input: the routes used below are the ones it names, so it is read when the harness gives it
-// and its text is not needed again. It is read only if named, so a run without it still works, and it never goes on
-// the wire, so it costs no bytes. Nothing here is fed to an interpreter: the routes are this file's own.
+// and its text is not needed again. A brief that is missing must not cost the run, so a failed read is ignored, and
+// the brief never goes on the wire, so it costs no bytes. Nothing here is fed to an interpreter: the routes below are
+// this file's own.
 const brief = process.env.MAKEFUN_PROMPT_FILE;
-if (brief !== undefined && brief !== "") readFileSync(brief, "utf8");
+if (brief !== undefined && brief !== "") {
+  try {
+    readFileSync(brief, "utf8");
+  } catch {
+    // no brief to read: every route below is fixed in this file and needs nothing from it
+  }
+}
 
 function say(line: string): void {
   process.stdout.write(line + "\n");
